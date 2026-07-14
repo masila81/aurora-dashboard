@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora Antivirus Deployment Dashboard - ADTEC Kepala Batas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 240px;
+            background-color: #0d1e3d;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid #1a315c;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand i {
+            font-size: 24px;
+            color: #00b4d8;
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .brand-text p {
+            font-size: 10px;
+            color: #8899a6;
+        }
+
+        .nav-links {
+            list-style: none;
+            margin-top: 20px;
+            flex-grow: 1;
+        }
+
+        .nav-links li a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 20px;
+            color: #a0aec0;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-links li.active a, .nav-links li a:hover {
+            color: #fff;
+            background-color: #1a315c;
+            border-left: 4px solid #00b4d8;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            font-size: 10px;
+            color: #718096;
+            border-top: 1px solid #1a315c;
+            text-align: center;
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex-grow: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .header-title h2 {
+            font-size: 20px;
+            color: #0d1e3d;
+        }
+
+        .header-title p {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .header-meta strong {
+            color: #2d3748;
+        }
+
+        /* Top Control Panel for Simulation */
+        .control-panel {
+            background: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #00b4d8;
+        }
+
+        .control-text p {
+            font-size: 13px;
+            color: #4a5568;
+        }
+
+        .btn-simulate {
+            background-color: #00b4d8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-simulate:hover {
+            background-color: #0096b4;
+        }
+
+        /* Top Grid Dashboard Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1.5fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        /* Progress Card */
+        .progress-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .circle-progress {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .circle-svg {
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #edf2f7;
+            stroke-width: 10;
+        }
+
+        .circle-fill {
+            fill: none;
+            stroke: #00b4d8;
+            stroke-width: 10;
+            stroke-dasharray: 314;
+            stroke-dashoffset: 69; /* Dynamic based on % */
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .circle-text .percent {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0d1e3d;
+        }
+
+        .circle-text .label {
+            font-size: 11px;
+            color: #a0aec0;
+        }
+
+        /* Devices Status Card */
+        .status-box {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin: 0 auto 10px auto;
+        }
+
+        .status-icon.protected { background-color: #e6fffa; color: #319795; }
+        .status-icon.pending { background-color: #feebc8; color: #dd6b20; }
+        .status-icon.critical { background-color: #fed7d7; color: #e53e3e; }
+
+        .status-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        .status-pct {
+            font-size: 11px;
+            font-weight: 600;
+            color: #a0aec0;
+        }
+
+        .status-total-footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #4a5568;
+            border-top: 1px solid #edf2f7;
+            padding-top: 10px;
+        }
+
+        /* Timeline Card */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            position: relative;
+        }
+
+        .timeline-icon {
+            font-size: 14px;
+            color: #cbd5e0;
+            z-index: 2;
+            background: #fff;
+            padding: 2px 0;
+        }
+
+        .timeline-icon.completed { color: #319795; }
+        .timeline-icon.active { color: #00b4d8; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .timeline-content {
+            flex-grow: 1;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .timeline-header .date {
+            color: #a0aec0;
+            font-weight: 400;
+        }
+
+        .timeline-desc {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        /* Breakdown Table Styling */
+        .table-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .table-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #0d1e3d;
+            color: white;
+            text-align: left;
+            padding: 10px 15px;
+            font-weight: 600;
+        }
+
+        th:first-child { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+        th:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #edf2f7;
+            color: #4a5568;
+            vertical-align: middle;
+        }
+
+        tr.total-row td {
+            font-weight: 700;
+            background-color: #f7fafc;
+            border-top: 2px solid #cbd5e0;
+            color: #0d1e3d;
+        }
+
+        .dept-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .dept-name i {
+            color: #718096;
+            width: 16px;
+        }
+
+        /* Progress Bar in Table */
+        .table-progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar-bg {
+            width: 100px;
+            height: 8px;
+            background-color: #edf2f7;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: #319795;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div>
+            <div class="brand">
+                <i class="fas fa-shield-halved"></i>
+                <div class="brand-text">
+                    <h1>AURORA</h1>
+                    <p>ANTIVIRUS SYSTEMS</p>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="#"><i class="fas fa-chart-pie"></i> Overview</a></li>
+                <li><a href="#"><i class="fas fa-chart-line"></i> Deployment Progress</a></li>
+                <li><a href="#"><i class="fas fa-laptop"></i> Devices</a></li>
+                <li><a href="#"><i class="fas fa-building"></i> Departments</a></li>
+                <li><a href="#"><i class="fas fa-calendar-alt"></i> Timeline</a></li>
+                <li><a href="#"><i class="fas fa-file-alt"></i> Reports</a></li>
+                <li><a href="#"><i class="fas fa-bell"></i> Alerts</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <i class="fas fa-lock"></i> Secure. Reliable. Protected.<br>ADTEC Kepala Batas
+        </div>
+    </div>
+
+    <!-- Main Working Area -->
+    <div class="main-content">
+        
+        <!-- Top Title Bar -->
+        <div class="header">
+            <div class="header-title">
+                <h2>Aurora Antivirus Deployment at ADTEC Kepala Batas</h2>
+                <p>Project Management & Endpoint Security Dashboard</p>
+            </div>
+            <div class="header-meta">
+                <p>Last Updated: <strong>20 May 2026 | 10:30 AM</strong></p>
+                <p>Server Status: <span style="color:#48bb78; font-weight:bold;">● Connected</span></p>
+            </div>
+        </div>
+
+        <!-- Google Sheets Live Simulator Banner -->
+        <div class="control-panel">
+            <div class="control-text">
+                <strong><i class="fab fa-google-drive" style="color:#34a853;"></i> Google Sheets Live Simulator Active</strong>
+                <p>Klik butang di sebelah kanan untuk simulasi pengemaskinian data dari Sheet (Kemas kini masa nyata pada graf & jadual).</p>
+            </div>
+            <button class="btn-simulate" onclick="simulateSheetUpdate()">
+                <i class="fas fa-sync-alt"></i> Kemaskini Data Real-Time
+            </button>
+        </div>
+
+        <!-- Metric Grid -->
+        <div class="summary-grid">
+            
+            <!-- Progress Circle Card -->
+            <div class="card">
+                <div class="card-title">Deployment Progress</div>
+                <div class="progress-box">
+                    <div class="circle-progress">
+                        <svg class="circle-svg" width="120" height="120">
+                            <circle class="circle-bg" cx="60" cy="60" r="50"></circle>
+                            <circle class="circle-fill" id="main-dashoffset" cx="60" cy="60" r="50"></circle>
+                        </svg>
+                        <div class="circle-text">
+                            <span class="percent" id="main-progress-text">78%</span>
+                            <span class="label">Deployed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Device Status Summary Card -->
+            <div class="card">
+                <div class="card-title">Total Devices Status</div>
+                <div class="status-box">
+                    <div class="status-item">
+                        <div class="status-icon protected"><i class="fas fa-check-shield"></i></div>
+                        <div class="status-value" id="stat-protected">1,248</div>
+                        <div class="status-label">Protected</div>
+                        <div class="status-pct" id="stat-protected-pct">(78%)</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-icon pending"><i class="fas fa-clock"></i></div>
+                        <div class="status-value" id="stat-pending">278</div>
+                        <div class="status-label">Pending</div>
+                        <div class="status-pct" id="stat-pending-pct">(17%)</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-icon critical"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="status-value" id="stat-critical">74</div>
+                        <div class="status-label">Critical</div>
+                        <div class="status-pct" id="stat-critical-pct">(5%)</div>
+                    </div>
+                </div>
+                <div class="status-total-footer">
+                    Total Devices: <strong id="stat-total">1,600</strong>
+                </div>
+            </div>
+
+            <!-- Project Timeline Steps Card -->
+            <div class="card">
+                <div class="card-title">Implementation Timeline</div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon completed"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header"><span>Project Initiation</span><span class="date">06 Julai 2025</span></div>
+                            <div class="timeline-desc">Requirements gathering and server planning completed.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon completed"><i class="fas fa-check-circle"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header"><span>Pilot Deployment</span><span class="date">05 May 2026</span></div>
+                            <div class="timeline-desc">Pilot deployment completed successfully in IT Core Labs.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon active"><i class="fas fa-dot-circle"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header" style="color:#00b4d8;"><span>Departmental Deployment</span><span class="date">12 May - 30 May 2026</span></div>
+                            <div class="timeline-desc">Ongoing deployment across all academic and admin departments.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon"><i class="far fa-circle"></i></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header"><span>Deployment Completion</span><span class="date">06 Jun 2026</span></div>
+                            <div class="timeline-desc">Final verification, troubleshooting and project closure.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Departmental Breakdown Table Card -->
+        <div class="table-card">
+            <div class="table-title">Departmental Breakdown</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Total Devices</th>
+                        <th>Protected</th>
+                        <th>Pending</th>
+                        <th>Critical</th>
+                        <th>Deployment Progress</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Dynamic Rows Will Be Rendered Here -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Logic Script for Simulated Sheets Integration -->
+    <script>
+        // Data Set 1: Baseline (Matches the image user uploaded)
+        const dataSetBaseline = {
+            total: 1600,
+            protected: 1248,
+            pending: 278,
+            critical: 74,
+            departments: [
+                { name: "Academic Department", icon: "fa-graduation-cap", total: 560, prot: 448, pend: 84, crit: 28 },
+                { name: "Administration", icon: "fa-briefcase", total: 320, prot: 236, pend: 64, crit: 20 },
+                { name: "IT Services", icon: "fa-laptop-code", total: 180, prot: 158, pend: 16, crit: 6 },
+                { name: "Technical & Workshop", icon: "fa-tools", total: 240, prot: 180, pend: 44, crit: 16 },
+                { name: "Student Services", icon: "fa-user-graduate", total: 160, prot: 120, pend: 32, crit: 8 },
+                { name: "Library", icon: "fa-book", total: 140, prot: 106, pend: 22, crit: 12 }
+            ]
+        };
+
+        // Data Set 2: Updated (Simulated real-time advancement in installation)
+        const dataSetUpdated = {
+            total: 1600,
+            protected: 1492,
+            pending: 88,
+            critical: 20,
+            departments: [
+                { name: "Academic Department", icon: "fa-graduation-cap", total: 560, prot: 530, pend: 22, crit: 8 },
+                { name: "Administration", icon: "fa-briefcase", total: 320, prot: 310, pend: 6, crit: 4 },
+                { name: "IT Services", icon: "fa-laptop-code", total: 180, prot: 178, pend: 0, crit: 2 },
+                { name: "Technical & Workshop", icon: "fa-tools", total: 240, prot: 218, pend: 18, crit: 4 },
+                { name: "Student Services", icon: "fa-user-graduate", total: 160, prot: 142, pend: 16, crit: 2 },
+                { name: "Library", icon: "fa-book", total: 140, prot: 114, pend: 26, crit: 0 }
+            ]
+        };
+
+        let currentMode = "baseline";
+
+        function renderDashboard(data) {
+            // 1. Calculate main percentage
+            const mainPct = Math.round((data.protected / data.total) * 100);
+            document.getElementById("main-progress-text").innerText = mainPct + "%";
+            
+            // SVG dashoffset logic (r=50, circumference ≈ 314)
+            const strokeOffset = 314 - (314 * mainPct / 100);
+            document.getElementById("main-dashoffset").style.strokeDashoffset = strokeOffset;
+
+            // 2. Main KPI Metrics
+            document.getElementById("stat-total").innerText = data.total.toLocaleString();
+            document.getElementById("stat-protected").innerText = data.protected.toLocaleString();
+            document.getElementById("stat-pending").innerText = data.pending.toLocaleString();
+            document.getElementById("stat-critical").innerText = data.critical.toLocaleString();
+
+            document.getElementById("stat-protected-pct").innerText = `(${mainPct}%)`;
+            document.getElementById("stat-pending-pct").innerText = `(${Math.round((data.pending / data.total) * 100)}%)`;
+            document.getElementById("stat-critical-pct").innerText = `(${Math.round((data.critical / data.total) * 100)}%)`;
+
+            // 3. Render Table rows
+            const tbody = document.getElementById("table-body");
+            tbody.innerHTML = ""; // Clear old
+
+            data.departments.forEach(d => {
+                const dPct = Math.round((d.prot / d.total) * 100);
+                const protPct = Math.round((d.prot / d.total) * 100);
+                const pendPct = Math.round((d.pend / d.total) * 100);
+                const critPct = Math.round((d.crit / d.total) * 100);
+
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>
+                        <div class="dept-name">
+                            <i class="fas ${d.icon}"></i>
+                            <span>${d.name}</span>
+                        </div>
+                    </td>
+                    <td>${d.total}</td>
+                    <td>${d.prot} (${protPct}%)</td>
+                    <td>${d.pend} (${pendPct}%)</td>
+                    <td><span style="color:${d.crit > 0 ? '#e53e3e' : '#4a5568'}">${d.crit} (${critPct}%)</span></td>
+                    <td>
+                        <div class="table-progress-container">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: ${dPct}%"></div>
+                            </div>
+                            <span style="font-weight:600; min-width:35px;">${dPct}%</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Add Total Row
+            const totalRow = document.createElement("tr");
+            totalRow.className = "total-row";
+            totalRow.innerHTML = `
+                <td>TOTAL</td>
+                <td>${data.total.toLocaleString()}</td>
+                <td>${data.protected.toLocaleString()} (${mainPct}%)</td>
+                <td>${data.pending.toLocaleString()} (${Math.round((data.pending / data.total) * 100)}%)</td>
+                <td>${data.critical.toLocaleString()} (${Math.round((data.critical / data.total) * 100)}%)</td>
+                <td>
+                    <div class="table-progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${mainPct}%; background-color:#0d1e3d;"></div>
+                        </div>
+                        <span style="font-weight:700;">${mainPct}%</span>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(totalRow);
+        }
+
+        function simulateSheetUpdate() {
+            if (currentMode === "baseline") {
+                renderDashboard(dataSetUpdated);
+                currentMode = "updated";
+            } else {
+                renderDashboard(dataSetBaseline);
+                currentMode = "baseline";
+            }
+        }
+
+        // Initial render
+        renderDashboard(dataSetBaseline);
+    </script>
+</body>
+</html>
